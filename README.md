@@ -1,4 +1,4 @@
-# BookQuoteApp
+# BookQuoteApp-v2
 
 A web application for managing books and quotes with user authentication.
 
