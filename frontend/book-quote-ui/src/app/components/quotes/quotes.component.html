@@ -1,16 +1,6 @@
 <div class="quotes-container">
-    <nav class="navbar">
-        <h1>💬 Quotes Management</h1>
-        <div class="nav-actions">
-            <button (click)="toggleTheme()" class="btn-theme" [title]="getThemeTooltip()">
-                {{ getThemeIcon() }}
-            </button>
-            <button routerLink="/books" class="btn-secondary">Books</button>
-            <button (click)="logout()" class="btn-logout">Logout</button>
-        </div>
-    </nav>
-
     <div class="content">
+
         <!-- Loading spinner -->
         <div *ngIf="isLoading" class="loading-overlay">
             <div class="spinner"></div>
@@ -18,50 +8,43 @@
         </div>
 
         <div class="header">
-            <button (click)="toggleForm()" class="btn-primary">
-                {{ showForm ? 'Cancel' : '+ Add New Quote' }}
+            <h2 class="page-title">
+                <span class="title-icon">💬</span>
+                My Quotes Collection
+            </h2>
+            <button (click)="openCreateDialog()" class="btn-primary">
+                <span class="btn-icon">➕</span>
+                Add New Quote
             </button>
         </div>
 
-        <div *ngIf="showForm" class="form-card">
-            <h2>{{ editMode ? 'Edit Quote' : 'New Quote' }}</h2>
-            <form (ngSubmit)="onSubmit()">
-                <div class="form-group">
-                    <label>Quote Text</label>
-                    <textarea [(ngModel)]="quoteForm.text" name="text" required class="form-control" rows="3">
-          </textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Author</label>
-                    <input type="text" [(ngModel)]="quoteForm.author" name="author" required class="form-control">
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    {{ editMode ? 'Save Changes' : 'Add Quote' }}
-                </button>
-            </form>
-        </div>
-
         <!-- Cards -->
+
         <div class="quotes-grid">
-            <div *ngFor="let quote of quotes" class="quote-card">
+            <div *ngFor="let quote of filteredQuotes" class="quote-card">
                 <p class="text">"{{ quote.text }}"</p>
                 <p class="author">— {{ quote.author }}</p>
                 <p class="date">📅 {{ quote.createdAt | date:'yyyy-MM-dd' }}</p>
                 <div class="actions">
-                    <button (click)="editQuote(quote)" class="btn-edit">Edit</button>
-                    <button (click)="deleteQuote(quote.id)" class="btn-delete">Delete</button>
+                    <button (click)="openEditDialog(quote)" class="btn-edit">
+                        <span class="btn-icon">✏️</span>
+                        Edit
+                    </button>
+                    <button (click)="deleteQuote(quote)" class="btn-delete">
+                        <span class="btn-icon">🗑️</span>
+                        Delete
+                    </button>
                 </div>
             </div>
         </div>
 
-        <div *ngIf="quotes.length === 0 && !isLoading" class="empty-state">
-            <p>💬 No quotes yet. Start by adding a new quote!</p>
+        <div *ngIf="filteredQuotes.length === 0 && !isLoading" class="empty-state">
+            <p *ngIf="quotes.length === 0">💬 No quotes yet. Start by adding a new quote!</p>
+            <p *ngIf="quotes.length > 0">🔍 No quotes match your search criteria.</p>
         </div>
 
         <!-- Details table -->
-        <section class="details-table-section" *ngIf="quotes && quotes.length">
+        <section class="details-table-section" *ngIf="filteredQuotes && filteredQuotes.length">
             <h2>Quotes Details</h2>
             <table class="details-table">
                 <thead>
@@ -73,7 +56,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let quote of quotes; let i = index">
+                    <tr *ngFor="let quote of filteredQuotes; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td>{{ quote.text }}</td>
                         <td>{{ quote.author }}</td>

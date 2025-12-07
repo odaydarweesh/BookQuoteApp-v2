@@ -2,21 +2,23 @@
 
 const isProd = window.location.hostname !== 'localhost';
 
+const baseUrl = isProd
+  ? 'https://bookquoteapi-m9gz.onrender.com/api'
+  : 'http://localhost:5010/api';
+
 export const environment = {
   production: isProd,
+  apiUrl: baseUrl,
 
   // User Authentication
-  apiUrlAuth: isProd
-    ? 'https://bookquoteapi-m9gz.onrender.com/api/Auth'
-    : 'http://localhost:5010/api/Auth',
+  apiUrlAuth: `${baseUrl}/Auth`,
 
   // Books API
-  apiUrlBooks: isProd
-    ? 'https://bookquoteapi-m9gz.onrender.com/api/Books'
-    : 'http://localhost:5010/api/Books',
+  apiUrlBooks: `${baseUrl}/Books`,
 
   // Quotes API
-  apiUrlQuotes: isProd
-    ? 'https://bookquoteapi-m9gz.onrender.com/api/Quotes'
-    : 'http://localhost:5010/api/Quotes'
+  apiUrlQuotes: `${baseUrl}/Quotes`,
+
+  // Collections API
+  apiUrlCollections: `${baseUrl}/Collections`
 };

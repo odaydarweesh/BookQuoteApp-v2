@@ -1,0 +1,55 @@
+<div class="dialog-overlay" (click)="onCancel()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+        <!-- Dialog Header -->
+        <div class="dialog-header">
+            <h2>
+                <span class="header-icon">📁</span>
+                Add to Collection
+            </h2>
+            <button class="btn-close" (click)="onCancel()" type="button">
+                <span>✕</span>
+            </button>
+        </div>
+
+        <!-- Dialog Body -->
+        <div class="dialog-body">
+            <p class="item-info">
+                Adding: <strong>{{ dialogData.itemTitle }}</strong>
+            </p>
+
+            <!-- Loading -->
+            <div *ngIf="isLoading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading collections...</p>
+            </div>
+
+            <!-- No Collections -->
+            <div *ngIf="!isLoading && collections.length === 0" class="no-collections">
+                <p>No collections available. Create a collection first.</p>
+            </div>
+
+            <!-- Collections List -->
+            <div class="collections-list" *ngIf="!isLoading && collections.length > 0">
+                <div class="collection-item" *ngFor="let collection of collections"
+                    (click)="addToCollection(collection)" [class.disabled]="isAdding">
+                    <span class="collection-icon">📁</span>
+                    <span class="collection-name">{{ collection.name }}</span>
+                    <span class="add-icon">➕</span>
+                </div>
+            </div>
+
+            <!-- Adding Indicator -->
+            <div *ngIf="isAdding" class="adding-overlay">
+                <div class="spinner"></div>
+                <p>Adding...</p>
+            </div>
+        </div>
+
+        <!-- Dialog Actions -->
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-cancel" (click)="onCancel()">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>

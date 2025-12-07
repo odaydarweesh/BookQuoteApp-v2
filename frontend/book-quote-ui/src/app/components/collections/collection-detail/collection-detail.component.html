@@ -1,0 +1,147 @@
+<div class="collection-detail-container">
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Loading collection...</p>
+    </div>
+
+    <!-- Header -->
+    <div class="header" *ngIf="collection">
+        <button class="btn-back" (click)="goBack()">
+            <span>←</span> Back to Collections
+        </button>
+        <div class="collection-info">
+            <h1>
+                <span class="title-icon">📁</span>
+                {{ collection.name }}
+            </h1>
+            <p class="description" *ngIf="collection.description">{{ collection.description }}</p>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content" *ngIf="collection && !isLoading">
+        <!-- Books Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>
+                    <span class="section-icon">📚</span>
+                    Books
+                    <span class="count">({{ collection.books?.length || 0 }})</span>
+                </h2>
+                <button class="btn-add" (click)="openAddBookModal()">
+                    <span>➕</span> Add Book
+                </button>
+            </div>
+
+            <div class="items-grid" *ngIf="collection.books && collection.books.length > 0">
+                <div class="item-card book-card" *ngFor="let book of collection.books">
+                    <div class="card-content">
+                        <h3 class="item-title">{{ book.title }}</h3>
+                        <p class="item-author">by {{ book.author }}</p>
+                        <p class="item-date">{{ book.publishedDate | date:'yyyy' }}</p>
+                    </div>
+                    <button class="btn-remove" (click)="removeBookFromCollection(book.id)">
+                        <span>🗑️</span> Remove
+                    </button>
+                </div>
+            </div>
+
+            <div class="empty-section" *ngIf="!collection.books || collection.books.length === 0">
+                <span class="empty-icon">📚</span>
+                <p>No books in this collection yet</p>
+                <button class="btn-add-empty" (click)="openAddBookModal()">Add Your First Book</button>
+            </div>
+        </div>
+
+        <!-- Quotes Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>
+                    <span class="section-icon">💬</span>
+                    Quotes
+                    <span class="count">({{ collection.quotes.length || 0 }})</span>
+                </h2>
+                <button class="btn-add" (click)="openAddQuoteModal()">
+                    <span>➕</span> Add Quote
+                </button>
+            </div>
+
+            <div class="items-grid" *ngIf="collection.quotes && collection.quotes.length > 0">
+                <div class="item-card quote-card" *ngFor="let quote of collection.quotes">
+                    <div class="card-content">
+                        <p class="quote-text">"{{ quote.text }}"</p>
+                        <p class="quote-author" *ngIf="quote.author">— {{ quote.author }}</p>
+                    </div>
+                    <button class="btn-remove" (click)="removeQuoteFromCollection(quote.id)">
+                        <span>🗑️</span> Remove
+                    </button>
+                </div>
+            </div>
+
+            <div class="empty-section" *ngIf="!collection.quotes || collection.quotes.length === 0">
+                <span class="empty-icon">💬</span>
+                <p>No quotes in this collection yet</p>
+                <button class="btn-add-empty" (click)="openAddQuoteModal()">Add Your First Quote</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div class="modal-overlay" *ngIf="showAddBookModal" (click)="closeAddBookModal()">
+        <div class="modal-container" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>📚 Add Book to Collection</h2>
+                <button class="btn-close" (click)="closeAddBookModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="loadingBooks" class="loading-small">
+                    <div class="spinner-small"></div>
+                    <p>Loading books...</p>
+                </div>
+                <div *ngIf="!loadingBooks && availableBooks.length === 0" class="no-items">
+                    <p>No books available to add. All your books are already in this collection.</p>
+                </div>
+                <div class="items-list" *ngIf="!loadingBooks && availableBooks.length > 0">
+                    <div class="list-item" *ngFor="let book of availableBooks" (click)="addBookToCollection(book.id)">
+                        <div class="item-info">
+                            <span class="item-title">{{ book.title }}</span>
+                            <span class="item-subtitle">by {{ book.author }}</span>
+                        </div>
+                        <span class="add-icon">➕</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Quote Modal -->
+    <div class="modal-overlay" *ngIf="showAddQuoteModal" (click)="closeAddQuoteModal()">
+        <div class="modal-container" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>💬 Add Quote to Collection</h2>
+                <button class="btn-close" (click)="closeAddQuoteModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="loadingQuotes" class="loading-small">
+                    <div class="spinner-small"></div>
+                    <p>Loading quotes...</p>
+                </div>
+                <div *ngIf="!loadingQuotes && availableQuotes.length === 0" class="no-items">
+                    <p>No quotes available to add. All your quotes are already in this collection.</p>
+                </div>
+                <div class="items-list" *ngIf="!loadingQuotes && availableQuotes.length > 0">
+                    <div class="list-item" *ngFor="let quote of availableQuotes"
+                        (click)="addQuoteToCollection(quote.id)">
+                        <div class="item-info">
+                            <span class="item-title">"{{ quote.text | slice:0:50 }}{{ quote.text.length > 50 ? '...' :
+                                '' }}"</span>
+                            <span class="item-subtitle" *ngIf="quote.author">— {{ quote.author }}</span>
+                        </div>
+                        <span class="add-icon">➕</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

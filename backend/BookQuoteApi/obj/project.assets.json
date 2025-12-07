@@ -4150,11 +4150,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Test\\BookQuoteApp\\backend\\BookQuoteApi\\BookQuoteApi.csproj",
+      "projectUniqueName": "D:\\Test1\\BookQuoteApp-v2\\backend\\BookQuoteApi\\BookQuoteApi.csproj",
       "projectName": "BookQuoteApi",
-      "projectPath": "D:\\Test\\BookQuoteApp\\backend\\BookQuoteApi\\BookQuoteApi.csproj",
+      "projectPath": "D:\\Test1\\BookQuoteApp-v2\\backend\\BookQuoteApi\\BookQuoteApi.csproj",
       "packagesPath": "C:\\Users\\oday_\\.nuget\\packages\\",
-      "outputPath": "D:\\Test\\BookQuoteApp\\backend\\BookQuoteApi\\obj\\",
+      "outputPath": "D:\\Test1\\BookQuoteApp-v2\\backend\\BookQuoteApi\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

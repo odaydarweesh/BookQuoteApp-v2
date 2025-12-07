@@ -1,0 +1,156 @@
+<div class="statistics-container">
+    <div class="content">
+        <!-- Loading spinner -->
+        <div *ngIf="isLoading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Loading statistics...</p>
+        </div>
+
+        <div class="header">
+            <h2 class="page-title">
+                <span class="title-icon">📊</span>
+                Statistics Dashboard
+            </h2>
+        </div>
+
+        <div *ngIf="statistics && !isLoading">
+            <!-- Main Stats Cards -->
+            <div class="stats-cards">
+                <div class="stat-card books">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ statistics.totalBooks }}</span>
+                        <span class="stat-label">Total Books</span>
+                    </div>
+                </div>
+
+                <div class="stat-card quotes">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ statistics.totalQuotes }}</span>
+                        <span class="stat-label">Total Quotes</span>
+                    </div>
+                </div>
+
+                <div class="stat-card collections">
+                    <div class="stat-icon">📁</div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ statistics.totalCollections }}</span>
+                        <span class="stat-label">Collections</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Section -->
+            <div class="section-grid">
+                <div class="section-card activity-card">
+                    <h3>
+                        <span class="section-icon">⚡</span>
+                        Recent Activity
+                    </h3>
+                    <div class="activity-grid">
+                        <div class="activity-item">
+                            <div class="activity-period">Last 7 Days</div>
+                            <div class="activity-stats">
+                                <div class="activity-stat">
+                                    <span class="activity-value">{{ statistics.recentActivity.booksLastWeek }}</span>
+                                    <span class="activity-label">Books</span>
+                                </div>
+                                <div class="activity-stat">
+                                    <span class="activity-value">{{ statistics.recentActivity.quotesLastWeek }}</span>
+                                    <span class="activity-label">Quotes</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-period">Last 30 Days</div>
+                            <div class="activity-stats">
+                                <div class="activity-stat">
+                                    <span class="activity-value">{{ statistics.recentActivity.booksLastMonth }}</span>
+                                    <span class="activity-label">Books</span>
+                                </div>
+                                <div class="activity-stat">
+                                    <span class="activity-value">{{ statistics.recentActivity.quotesLastMonth }}</span>
+                                    <span class="activity-label">Quotes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Authors Section -->
+                <div class="section-card authors-card">
+                    <h3>
+                        <span class="section-icon">✍️</span>
+                        Top Authors
+                    </h3>
+                    <div *ngIf="statistics.topAuthors.length > 0" class="authors-list">
+                        <div *ngFor="let author of statistics.topAuthors; let i = index" class="author-item">
+                            <span class="author-rank">#{{ i + 1 }}</span>
+                            <span class="author-name">{{ author.author }}</span>
+                            <div class="author-bar-container">
+                                <div class="author-bar" [style.width.%]="getAuthorBarWidth(author.count)"></div>
+                            </div>
+                            <span class="author-count">{{ author.count }} books</span>
+                        </div>
+                    </div>
+                    <div *ngIf="statistics.topAuthors.length === 0" class="empty-state-small">
+                        <p>No authors yet. Add some books to see top authors!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <h3>
+                        <span class="section-icon">📈</span>
+                        Books Added (Last 6 Months)
+                    </h3>
+                    <div *ngIf="statistics.booksPerMonth.length > 0" class="bar-chart">
+                        <div *ngFor="let item of statistics.booksPerMonth" class="bar-item">
+                            <div class="bar-wrapper">
+                                <div class="bar books-bar"
+                                    [style.height.%]="getBarHeight(item.count, getMaxCount(statistics.booksPerMonth))">
+                                    <span class="bar-value">{{ item.count }}</span>
+                                </div>
+                            </div>
+                            <span class="bar-label">{{ getMonthName(item.month) }}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="statistics.booksPerMonth.length === 0" class="empty-state-small">
+                        <p>No books added in the last 6 months.</p>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>
+                        <span class="section-icon">💬</span>
+                        Quotes Added (Last 6 Months)
+                    </h3>
+                    <div *ngIf="statistics.quotesPerMonth.length > 0" class="bar-chart">
+                        <div *ngFor="let item of statistics.quotesPerMonth" class="bar-item">
+                            <div class="bar-wrapper">
+                                <div class="bar quotes-bar"
+                                    [style.height.%]="getBarHeight(item.count, getMaxCount(statistics.quotesPerMonth))">
+                                    <span class="bar-value">{{ item.count }}</span>
+                                </div>
+                            </div>
+                            <span class="bar-label">{{ getMonthName(item.month) }}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="statistics.quotesPerMonth.length === 0" class="empty-state-small">
+                        <p>No quotes added in the last 6 months.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!statistics && !isLoading" class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h3>No Statistics Available</h3>
+            <p>Start adding books and quotes to see your statistics!</p>
+        </div>
+    </div>
+</div>

@@ -41,4 +41,36 @@ export class AuthService {
     isLoggedIn(): boolean {
         return !!this.getToken();
     }
+
+    isAuthenticated(): boolean {
+        return this.isLoggedIn();
+    }
+
+    getCurrentUser(): any {
+        const token = this.getToken();
+        if (!token) return null;
+
+        try {
+            // Decode JWT token to get user info
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            console.log('JWT Payload:', payload); // للتشخيص
+
+            return {
+                username: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+                    payload.unique_name ||
+                    payload.name ||
+                    'User',
+                email: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] ||
+                    payload.email ||
+                    '',
+                userId: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+                    payload.nameid ||
+                    payload.sub ||
+                    ''
+            };
+        } catch (error) {
+            console.error('Error decoding token:', error);
+            return null;
+        }
+    }
 }

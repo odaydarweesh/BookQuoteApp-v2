@@ -1,0 +1,83 @@
+<div class="collections-container">
+    <div class="content">
+        <!-- Loading spinner -->
+        <div *ngIf="isLoading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Loading collections...</p>
+        </div>
+
+        <div class="header">
+            <h2 class="page-title">
+                <span class="title-icon">📁</span>
+                My Collections
+            </h2>
+            <button (click)="openCreateDialog()" class="btn-primary">
+                <span class="btn-icon">➕</span>
+                Create Collection
+            </button>
+        </div>
+
+        <!-- Collections Grid -->
+        <div class="collections-grid">
+            <div *ngFor="let collection of filteredCollections" class="collection-card">
+                <div class="card-header">
+                    <h3>{{ collection.name }}</h3>
+                    <span class="collection-icon">📁</span>
+                </div>
+
+                <p class="description" *ngIf="collection.description">
+                    {{ collection.description }}
+                </p>
+                <p class="description empty" *ngIf="!collection.description">
+                    No description
+                </p>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-icon">📚</span>
+                        <span class="stat-value">{{ collection.booksCount }}</span>
+                        <span class="stat-label">Books</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">💬</span>
+                        <span class="stat-value">{{ collection.quotesCount }}</span>
+                        <span class="stat-label">Quotes</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span class="date">
+                        📅 {{ collection.createdAt | date:'MMM d, yyyy' }}
+                    </span>
+                </div>
+
+                <div class="actions">
+                    <button (click)="viewCollection(collection)" class="btn-view">
+                        <span class="btn-icon">👁️</span>
+                        View
+                    </button>
+                    <button (click)="openEditDialog(collection)" class="btn-edit">
+                        <span class="btn-icon">✏️</span>
+                        Edit
+                    </button>
+                    <button (click)="deleteCollection(collection)" class="btn-delete">
+                        <span class="btn-icon">🗑️</span>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="filteredCollections.length === 0 && !isLoading" class="empty-state">
+            <div class="empty-icon">📁</div>
+            <h3 *ngIf="collections.length === 0">No Collections Yet</h3>
+            <p *ngIf="collections.length === 0">Create your first collection to organize your books and quotes!</p>
+            <h3 *ngIf="collections.length > 0">No Results Found</h3>
+            <p *ngIf="collections.length > 0">🔍 No collections match your search criteria.</p>
+            <button *ngIf="collections.length === 0" (click)="openCreateDialog()" class="btn-primary">
+                <span class="btn-icon">➕</span>
+                Create Your First Collection
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+<div class="dialog-overlay" (click)="onCancel()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+        <!-- Dialog Header -->
+        <div class="dialog-header">
+            <h2>
+                <span class="header-icon">{{ isEditMode ? '✏️' : '➕' }}</span>
+                {{ dialogTitle }}
+            </h2>
+            <button class="btn-close" (click)="onCancel()" type="button">
+                <span>✕</span>
+            </button>
+        </div>
+
+        <!-- Dialog Body -->
+        <div class="dialog-body">
+            <form [formGroup]="bookForm" (ngSubmit)="onSubmit()">
+                <!-- Title Field -->
+                <div class="form-group">
+                    <label for="title" class="form-label">
+                        <span class="label-text">Book Title</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <input type="text" id="title" formControlName="title" class="form-control"
+                        [class.error]="hasError('title')" placeholder="Enter book title">
+                    <div class="error-message" *ngIf="hasError('title')">
+                        {{ getErrorMessage('title') }}
+                    </div>
+                </div>
+
+                <!-- Author Field -->
+                <div class="form-group">
+                    <label for="author" class="form-label">
+                        <span class="label-text">Author</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <input type="text" id="author" formControlName="author" class="form-control"
+                        [class.error]="hasError('author')" placeholder="Enter author name">
+                    <div class="error-message" *ngIf="hasError('author')">
+                        {{ getErrorMessage('author') }}
+                    </div>
+                </div>
+
+                <!-- Published Date Field -->
+                <div class="form-group">
+                    <label for="publishedDate" class="form-label">
+                        <span class="label-text">Published Date</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <input type="date" id="publishedDate" formControlName="publishedDate" class="form-control"
+                        [class.error]="hasError('publishedDate')">
+                    <div class="error-message" *ngIf="hasError('publishedDate')">
+                        {{ getErrorMessage('publishedDate') }}
+                    </div>
+                </div>
+
+                <!-- Dialog Actions -->
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-cancel" (click)="onCancel()" [disabled]="isSubmitting">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update' : 'Create' }}</span>
+                        <span *ngIf="isSubmitting" class="spinner-container">
+                            <span class="spinner"></span>
+                            Saving...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

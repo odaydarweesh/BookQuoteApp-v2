@@ -1,0 +1,59 @@
+<div class="dialog-overlay" (click)="onCancel()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+        <!-- Dialog Header -->
+        <div class="dialog-header">
+            <h2>
+                <span class="header-icon">{{ isEditMode ? '✏️' : '📁' }}</span>
+                {{ dialogTitle }}
+            </h2>
+            <button class="btn-close" (click)="onCancel()" type="button">
+                <span>✕</span>
+            </button>
+        </div>
+
+        <!-- Dialog Body -->
+        <div class="dialog-body">
+            <form [formGroup]="collectionForm" (ngSubmit)="onSubmit()">
+                <!-- Name Field -->
+                <div class="form-group">
+                    <label for="name" class="form-label">
+                        <span class="label-text">Collection Name</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <input type="text" id="name" formControlName="name" class="form-control"
+                        [class.error]="hasError('name')" placeholder="Enter collection name">
+                    <div class="error-message" *ngIf="hasError('name')">
+                        {{ getErrorMessage('name') }}
+                    </div>
+                </div>
+
+                <!-- Description Field -->
+                <div class="form-group">
+                    <label for="description" class="form-label">
+                        <span class="label-text">Description</span>
+                    </label>
+                    <textarea id="description" formControlName="description" class="form-control"
+                        [class.error]="hasError('description')" placeholder="Enter collection description (optional)"
+                        rows="4"></textarea>
+                    <div class="error-message" *ngIf="hasError('description')">
+                        {{ getErrorMessage('description') }}
+                    </div>
+                </div>
+
+                <!-- Dialog Actions -->
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-cancel" (click)="onCancel()" [disabled]="isSubmitting">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update' : 'Create' }}</span>
+                        <span *ngIf="isSubmitting" class="spinner-container">
+                            <span class="spinner"></span>
+                            Saving...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

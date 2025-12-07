@@ -1,0 +1,50 @@
+<header class="app-header">
+    <div class="header-container">
+        <!-- Logo Section -->
+        <div class="logo-section">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">BookQuote</span>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav-links" *ngIf="isLoggedIn">
+            <a routerLink="/books" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📖</span>
+                <span class="nav-text">Books</span>
+            </a>
+            <a routerLink="/quotes" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">💬</span>
+                <span class="nav-text">Quotes</span>
+            </a>
+            <a routerLink="/collections" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📁</span>
+                <span class="nav-text">Collections</span>
+            </a>
+            <a routerLink="/statistics" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Statistics</span>
+            </a>
+            <a routerLink="/settings" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Settings</span>
+            </a>
+        </nav>
+
+        <!-- User Actions -->
+        <div class="user-actions" *ngIf="isLoggedIn">
+            <button (click)="toggleTheme()" class="btn-icon" [title]="getThemeTooltip()">
+                {{ getThemeIcon() }}
+            </button>
+            <div class="user-info">
+                <span class="welcome-text">Welcome,</span>
+                <span class="username">{{ username }}</span>
+            </div>
+            <button (click)="logout()" class="btn-logout">
+                <span class="logout-icon">🚪</span>
+                <span class="logout-text">Logout</span>
+            </button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,174 @@
+<div class="settings-container">
+    <div class="content">
+        <!-- Loading -->
+        <div *ngIf="isLoading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Loading settings...</p>
+        </div>
+
+        <div class="header">
+            <h2 class="page-title">
+                <span class="title-icon">⚙️</span>
+                Settings
+            </h2>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="settings-section" *ngIf="profile">
+            <div class="section-header">
+                <h3>
+                    <span class="section-icon">👤</span>
+                    Profile Information
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Username</span>
+                        <span class="info-value">{{ profile.username }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ profile.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value">{{ profile.createdAt | date:'MMM d, yyyy' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Books</span>
+                        <span class="info-value stat">{{ profile.booksCount }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Quotes</span>
+                        <span class="info-value stat">{{ profile.quotesCount }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Section -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-icon">🔒</span>
+                    Change Password
+                </h3>
+            </div>
+            <div class="section-content">
+                <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
+                    <div class="form-group">
+                        <label for="oldPassword" class="form-label">
+                            <span class="label-text">Current Password</span>
+                            <span class="label-required">*</span>
+                        </label>
+                        <input type="password" id="oldPassword" formControlName="oldPassword" class="form-control"
+                            [class.error]="hasError('oldPassword')" placeholder="Enter current password">
+                        <div class="error-message" *ngIf="hasError('oldPassword')">
+                            {{ getErrorMessage('oldPassword') }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword" class="form-label">
+                            <span class="label-text">New Password</span>
+                            <span class="label-required">*</span>
+                        </label>
+                        <input type="password" id="newPassword" formControlName="newPassword" class="form-control"
+                            [class.error]="hasError('newPassword')" placeholder="Enter new password (min 6 characters)">
+                        <div class="error-message" *ngIf="hasError('newPassword')">
+                            {{ getErrorMessage('newPassword') }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <span class="label-text">Confirm New Password</span>
+                            <span class="label-required">*</span>
+                        </label>
+                        <input type="password" id="confirmPassword" formControlName="confirmPassword"
+                            class="form-control" [class.error]="hasError('confirmPassword')"
+                            placeholder="Confirm new password">
+                        <div class="error-message" *ngIf="hasError('confirmPassword')">
+                            {{ getErrorMessage('confirmPassword') }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" [disabled]="isChangingPassword">
+                        <span *ngIf="!isChangingPassword">Change Password</span>
+                        <span *ngIf="isChangingPassword" class="spinner-container">
+                            <span class="spinner-small"></span>
+                            Changing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Appearance Section -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-icon">🎨</span>
+                    Appearance
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="theme-toggle">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Dark Mode</span>
+                        <span class="toggle-description">Switch between light and dark theme</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="isDarkMode" (change)="toggleTheme()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="settings-section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-icon">💾</span>
+                    Data Management
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="action-item">
+                    <div class="action-info">
+                        <span class="action-label">Export Data</span>
+                        <span class="action-description">Download all your books and quotes as JSON</span>
+                    </div>
+                    <button class="btn btn-export" (click)="exportData()">
+                        <span class="btn-icon">📥</span>
+                        Export
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section danger-zone">
+            <div class="section-header">
+                <h3>
+                    <span class="section-icon">⚠️</span>
+                    Danger Zone
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="action-item">
+                    <div class="action-info">
+                        <span class="action-label">Delete Account</span>
+                        <span class="action-description">Permanently delete your account and all data</span>
+                    </div>
+                    <button class="btn btn-danger" (click)="deleteAccount()">
+                        <span class="btn-icon">🗑️</span>
+                        Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

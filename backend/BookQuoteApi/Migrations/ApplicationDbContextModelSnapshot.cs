@@ -56,6 +56,75 @@ namespace BookQuoteApi.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("BookQuoteApi.Models.Collection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Collections");
+                });
+
+            modelBuilder.Entity("BookQuoteApi.Models.CollectionBook", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CollectionId", "BookId");
+
+                    b.HasIndex("BookId");
+
+                    b.ToTable("CollectionBooks");
+                });
+
+            modelBuilder.Entity("BookQuoteApi.Models.CollectionQuote", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CollectionId", "QuoteId");
+
+                    b.HasIndex("QuoteId");
+
+                    b.ToTable("CollectionQuotes");
+                });
+
             modelBuilder.Entity("BookQuoteApi.Models.Quote", b =>
                 {
                     b.Property<int>("Id")
@@ -135,6 +204,55 @@ namespace BookQuoteApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BookQuoteApi.Models.Collection", b =>
+                {
+                    b.HasOne("BookQuoteApi.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BookQuoteApi.Models.CollectionBook", b =>
+                {
+                    b.HasOne("BookQuoteApi.Models.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookQuoteApi.Models.Collection", "Collection")
+                        .WithMany("CollectionBooks")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Collection");
+                });
+
+            modelBuilder.Entity("BookQuoteApi.Models.CollectionQuote", b =>
+                {
+                    b.HasOne("BookQuoteApi.Models.Collection", "Collection")
+                        .WithMany("CollectionQuotes")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookQuoteApi.Models.Quote", "Quote")
+                        .WithMany()
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("Quote");
+                });
+
             modelBuilder.Entity("BookQuoteApi.Models.Quote", b =>
                 {
                     b.HasOne("BookQuoteApi.Models.User", "User")
@@ -144,6 +262,13 @@ namespace BookQuoteApi.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BookQuoteApi.Models.Collection", b =>
+                {
+                    b.Navigation("CollectionBooks");
+
+                    b.Navigation("CollectionQuotes");
                 });
 
             modelBuilder.Entity("BookQuoteApi.Models.User", b =>

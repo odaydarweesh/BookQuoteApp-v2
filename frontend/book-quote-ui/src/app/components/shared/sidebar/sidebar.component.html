@@ -1,0 +1,79 @@
+<aside class="sidebar" [class.open]="isOpen">
+    <!-- Toggle Button -->
+    <button class="sidebar-toggle" (click)="toggle()">
+        <span class="toggle-icon">{{ isOpen ? '◀' : '▶' }}</span>
+    </button>
+
+    <!-- Sidebar Content -->
+    <div class="sidebar-content" *ngIf="isOpen">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <h3>
+                <span class="header-icon">🔍</span>
+                <span class="header-text">Search & Filter</span>
+            </h3>
+        </div>
+
+        <!-- Search Box - Real-time search on typing -->
+        <div class="filter-section">
+            <label class="filter-label">
+                <span class="label-icon">🔎</span>
+                <span class="label-text">Search</span>
+            </label>
+            <div class="search-box">
+                <input type="text" [(ngModel)]="filters.searchTerm" (input)="onSearchInput()"
+                    placeholder="Type to search..." class="filter-input">
+                <button type="button" class="btn-clear-search" *ngIf="filters.searchTerm" (click)="clearSearch()">
+                    ✕
+                </button>
+            </div>
+            <!-- Active Search Indicator -->
+            <div class="search-status" *ngIf="filters.searchTerm">
+                <span class="status-text">🔍 Searching for: "{{ filters.searchTerm }}"</span>
+            </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="filter-section">
+            <label class="filter-label">
+                <span class="label-icon">📁</span>
+                <span class="label-text">Category</span>
+            </label>
+            <select [(ngModel)]="filters.category" (ngModelChange)="onCategoryChange()" class="filter-select">
+                <option value="">All Categories</option>
+                <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+        </div>
+
+        <!-- Sort Options -->
+        <div class="filter-section">
+            <label class="filter-label">
+                <span class="label-icon">🔄</span>
+                <span class="label-text">Sort By</span>
+            </label>
+            <select [(ngModel)]="filters.sortBy" (ngModelChange)="onSortChange()" class="filter-select">
+                <option *ngFor="let option of sortOptions" [value]="option.value">
+                    {{ option.label }}
+                </option>
+            </select>
+
+            <div class="sort-order">
+                <button type="button" class="sort-btn" [class.active]="filters.sortOrder === 'asc'"
+                    (click)="setSortOrder('asc')">
+                    ⬆️ A-Z
+                </button>
+                <button type="button" class="sort-btn" [class.active]="filters.sortOrder === 'desc'"
+                    (click)="setSortOrder('desc')">
+                    ⬇️ Z-A
+                </button>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="filter-actions">
+            <button type="button" class="btn-reset" (click)="resetFilters()">
+                <span>🔄</span> Reset All Filters
+            </button>
+        </div>
+    </div>
+</aside>

@@ -1,40 +1,44 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { QuotesService, Quote } from '../../services/quotes.service';
-import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
-import { RouterLink } from '@angular/router';
-import { ThemeService } from '../../services/theme.service';
+import { DialogService } from '../../services/dialog.service';
+import { FilterService } from '../../services/filter.service';
+import { ToastrService } from 'ngx-toastr';
+import { QuoteDialogComponent } from './quote-dialog/quote-dialog.component';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-quotes',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterLink],
+    imports: [CommonModule],
     templateUrl: './quotes.component.html',
     styleUrls: ['./quotes.component.css']
 })
-export class QuotesComponent implements OnInit {
+export class QuotesComponent implements OnInit, OnDestroy {
     quotes: Quote[] = [];
-    showForm = false;
-    editMode = false;
-    currentQuoteId: number | null = null;
+    filteredQuotes: Quote[] = [];
     isLoading = false;
-
-    quoteForm = {
-        text: '',
-        author: ''
-    };
+    private filterSubscription?: Subscription;
 
     constructor(
         private quotesService: QuotesService,
-        private authService: AuthService,
-        private router: Router,
-        public themeService: ThemeService
+        private dialogService: DialogService,
+        private filterService: FilterService,
+        private toastr: ToastrService
     ) { }
 
     ngOnInit(): void {
         this.loadQuotes();
+        // Subscribe to filter changes
+        this.filterSubscription = this.filterService.filters$.subscribe(() => {
+            this.applyFilters();
+        });
+    }
+
+    ngOnDestroy(): void {
+        if (this.filterSubscription) {
+            this.filterSubscription.unsubscribe();
+        }
     }
 
     loadQuotes(): void {
@@ -42,87 +46,58 @@ export class QuotesComponent implements OnInit {
         this.quotesService.getQuotes().subscribe({
             next: (quotes) => {
                 this.quotes = quotes;
+                this.applyFilters();
                 this.isLoading = false;
             },
             error: (err) => {
                 console.error('Error loading quotes', err);
+                this.toastr.error('Failed to load quotes. Please try again.', 'Error');
                 this.isLoading = false;
             }
         });
     }
 
-    toggleForm(): void {
-        this.showForm = !this.showForm;
-        if (!this.showForm) {
-            this.resetForm();
-        }
+    applyFilters(): void {
+        this.filteredQuotes = this.filterService.filterQuotes(this.quotes);
     }
 
-    resetForm(): void {
-        this.quoteForm = { text: '', author: '' };
-        this.editMode = false;
-        this.currentQuoteId = null;
+    openCreateDialog(): void {
+        const dialogRef = this.dialogService.open(QuoteDialogComponent, {
+            mode: 'create'
+        });
+
+        dialogRef.subscribe((result) => {
+            if (result) {
+                this.loadQuotes();
+            }
+        });
     }
 
-    onSubmit(): void {
-        if (this.editMode && this.currentQuoteId) {
-            this.quotesService
-                .updateQuote(this.currentQuoteId, this.quoteForm)
-                .subscribe({
-                    next: () => {
-                        this.loadQuotes();
-                        this.toggleForm();
-                    },
-                    error: (err) => console.error('Error updating quote', err)
-                });
-        } else {
-            this.quotesService.createQuote(this.quoteForm).subscribe({
+    openEditDialog(quote: Quote): void {
+        const dialogRef = this.dialogService.open(QuoteDialogComponent, {
+            mode: 'edit',
+            quote: quote
+        });
+
+        dialogRef.subscribe((result) => {
+            if (result) {
+                this.loadQuotes();
+            }
+        });
+    }
+
+    deleteQuote(quote: Quote): void {
+        if (confirm(`Are you sure you want to delete this quote by ${quote.author}?`)) {
+            this.quotesService.deleteQuote(quote.id).subscribe({
                 next: () => {
+                    this.toastr.success('Quote deleted successfully!', 'Success');
                     this.loadQuotes();
-                    this.toggleForm();
                 },
-                error: (err) => console.error('Error creating quote', err)
+                error: (err) => {
+                    console.error('Error deleting quote', err);
+                    this.toastr.error('Failed to delete quote. Please try again.', 'Error');
+                }
             });
         }
-    }
-
-    editQuote(quote: Quote): void {
-        this.editMode = true;
-        this.currentQuoteId = quote.id;
-        this.quoteForm = {
-            text: quote.text,
-            author: quote.author
-        };
-        this.showForm = true;
-    }
-
-    deleteQuote(id: number): void {
-        if (confirm('Are you sure you want to delete this quote?')) {
-            this.quotesService.deleteQuote(id).subscribe({
-                next: () => this.loadQuotes(),
-                error: (err) => console.error('Error deleting quote', err)
-            });
-        }
-    }
-
-    goToBooks(): void {
-        this.router.navigate(['/books']);
-    }
-
-    logout(): void {
-        this.authService.logout();
-        this.router.navigate(['/login']);
-    }
-
-    toggleTheme(): void {
-        this.themeService.toggleTheme();
-    }
-
-    getThemeIcon(): string {
-        return this.themeService.isDarkMode() ? '☀️' : '🌙';
-    }
-
-    getThemeTooltip(): string {
-        return this.themeService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     }
 }

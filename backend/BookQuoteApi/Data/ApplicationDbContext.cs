@@ -13,6 +13,10 @@ namespace BookQuoteApi.Data
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Book> Books { get; set; } = null!;
         public DbSet<Quote> Quotes { get; set; } = null!;
+        public DbSet<Collection> Collections { get; set; } = null!;
+        public DbSet<CollectionBook> CollectionBooks { get; set; } = null!;
+        public DbSet<CollectionQuote> CollectionQuotes { get; set; } = null!;
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,6 +58,51 @@ namespace BookQuoteApi.Data
                 entity.HasOne(e => e.User)
                     .WithMany(u => u.Quotes)
                     .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Collection>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.Description).HasMaxLength(500);
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure CollectionBook many-to-many relationship
+            modelBuilder.Entity<CollectionBook>(entity =>
+            {
+                entity.HasKey(cb => new { cb.CollectionId, cb.BookId });
+
+                entity.HasOne(cb => cb.Collection)
+                    .WithMany(c => c.CollectionBooks)
+                    .HasForeignKey(cb => cb.CollectionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(cb => cb.Book)
+                    .WithMany()
+                    .HasForeignKey(cb => cb.BookId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure CollectionQuote many-to-many relationship
+            modelBuilder.Entity<CollectionQuote>(entity =>
+            {
+                entity.HasKey(cq => new { cq.CollectionId, cq.QuoteId });
+
+                entity.HasOne(cq => cq.Collection)
+                    .WithMany(c => c.CollectionQuotes)
+                    .HasForeignKey(cq => cq.CollectionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(cq => cq.Quote)
+                    .WithMany()
+                    .HasForeignKey(cq => cq.QuoteId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

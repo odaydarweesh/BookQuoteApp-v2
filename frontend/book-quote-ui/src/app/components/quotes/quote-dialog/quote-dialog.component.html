@@ -1,0 +1,59 @@
+<div class="dialog-overlay" (click)="onCancel()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+        <!-- Dialog Header -->
+        <div class="dialog-header">
+            <h2>
+                <span class="header-icon">{{ isEditMode ? '✏️' : '➕' }}</span>
+                {{ dialogTitle }}
+            </h2>
+            <button class="btn-close" (click)="onCancel()" type="button">
+                <span>✕</span>
+            </button>
+        </div>
+
+        <!-- Dialog Body -->
+        <div class="dialog-body">
+            <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()">
+                <!-- Quote Text Field -->
+                <div class="form-group">
+                    <label for="text" class="form-label">
+                        <span class="label-text">Quote Text</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <textarea id="text" formControlName="text" class="form-control" [class.error]="hasError('text')"
+                        placeholder="Enter the quote text" rows="5"></textarea>
+                    <div class="error-message" *ngIf="hasError('text')">
+                        {{ getErrorMessage('text') }}
+                    </div>
+                </div>
+
+                <!-- Author Field -->
+                <div class="form-group">
+                    <label for="author" class="form-label">
+                        <span class="label-text">Author</span>
+                        <span class="label-required">*</span>
+                    </label>
+                    <input type="text" id="author" formControlName="author" class="form-control"
+                        [class.error]="hasError('author')" placeholder="Enter author name">
+                    <div class="error-message" *ngIf="hasError('author')">
+                        {{ getErrorMessage('author') }}
+                    </div>
+                </div>
+
+                <!-- Dialog Actions -->
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-cancel" (click)="onCancel()" [disabled]="isSubmitting">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update' : 'Create' }}</span>
+                        <span *ngIf="isSubmitting" class="spinner-container">
+                            <span class="spinner"></span>
+                            Saving...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

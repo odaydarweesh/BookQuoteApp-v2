@@ -5,6 +5,7 @@ namespace BookQuoteApi.Models
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Author { get; set; } = string.Empty;
+        public string? Category { get; set; }
         public DateTime PublishedDate { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int UserId { get; set; }
